@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.NyPurpleCams" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/purple_primary</item>
+        <item name="colorSecondary">@color/ny_gold</item>
+        <item name="android:windowBackground">@color/purple_bg</item>
+        <item name="android:statusBarColor">@color/purple_bg</item>
+        <item name="android:navigationBarColor">@color/purple_bg</item>
+    </style>
+</resources>

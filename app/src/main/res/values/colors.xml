@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="purple_bg">#0F081E</color>
+    <color name="purple_surface">#1B1033</color>
+    <color name="purple_card">#251646</color>
+    <color name="purple_primary">#9D4EDD</color>
+    <color name="purple_accent">#C77DFF</color>
+    <color name="purple_glow">#5A189A</color>
+    <color name="ny_gold">#FFD166</color>
+    <color name="ny_frost">#E0FBFC</color>
+    <color name="ny_mint">#4ECDC4</color>
+    <color name="text_primary">#F8F7FF</color>
+    <color name="text_secondary">#C4B5FD</color>
+</resources>
