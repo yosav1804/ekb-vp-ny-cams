@@ -659,3 +659,62 @@ render();
 </script>
 </body>
 </html>
+<div id="nyTestBox" style="margin:12px 0;padding:12px;border:1px solid #a855f7;border-radius:14px;background:#160a26;color:#fff;font-family:sans-serif">
+  <div style="font-weight:700;color:#e9d5ff;margin-bottom:8px">Тест-плеер потока</div>
+  <input id="nyUrl" type="url" placeholder="https://.../stream.m3u8 или http://.../mjpg" style="width:100%;box-sizing:border-box;padding:9px;border-radius:10px;border:1px solid #9333ea;background:#090412;color:#fff;margin-bottom:8px">
+  <div style="display:flex;gap:8px;margin-bottom:8px">
+    <select id="nyMode" style="flex:1;padding:8px;border-radius:10px;background:#090412;color:#fff;border:1px solid #9333ea">
+      <option value="auto">Авто</option>
+      <option value="hls">HLS (.m3u8)</option>
+      <option value="video">Видео</option>
+      <option value="image">MJPEG / Кадр</option>
+    </select>
+    <button id="nyGo" type="button" style="padding:8px 14px;border:none;border-radius:10px;background:#9333ea;color:#fff;font-weight:700">Запустить</button>
+    <button id="nyOff" type="button" style="padding:8px 12px;border:1px solid #6b21a8;border-radius:10px;background:#1f0e36;color:#fff">Стоп</button>
+  </div>
+  <div style="aspect-ratio:16/9;background:#05020a;border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center">
+    <video id="nyVid" controls playsinline muted autoplay style="width:100%;height:100%;display:none"></video>
+    <img id="nyImg" style="width:100%;height:100%;object-fit:contain;display:none">
+  </div>
+  <div id="nySt" style="font-size:12px;color:#d8b4fe;margin-top:6px">Ждёт ссылку</div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
+<script>
+(function(){
+  var u=document.getElementById("nyUrl"),m=document.getElementById("nyMode"),v=document.getElementById("nyVid"),i=document.getElementById("nyImg"),s=document.getElementById("nySt"),h=null;
+  try{var sv=localStorage.getItem("ny_u");if(sv)u.value=sv}catch(e){}
+  function off(){if(h){h.destroy();h=null}v.pause();v.removeAttribute("src");v.load();i.removeAttribute("src");v.style.display="none";i.style.display="none";s.textContent="Остановлено"}
+  document.getElementById("nyOff").onclick=off;
+  document.getElementById("nyGo").onclick=function(){
+    var x=u.value.trim();
+    if(!x){s.textContent="Вставь ссылку";return}
+    try{localStorage.setItem("ny_u",x)}catch(e){}
+    off();
+    var k=m.value;
+    if(k==="auto"){
+      var c=x.split("?")[0].toLowerCase();
+      k=c.endsWith(".m3u8")?"hls":(/\.(jpg|jpeg|png|webp|mjpg|mjpeg)$/.test(c)||c.indexOf("mjpeg")>-1||c.indexOf("snapshot")>-1)?"image":"video";
+    }
+    if(k==="image"){
+      i.style.display="block";
+      i.onload=function(){s.textContent="Live / Кадр"};
+      i.onerror=function(){s.textContent="Ошибка загрузки картинки/MJPEG"};
+      i.src=x;
+      return;
+    }
+    v.style.display="block";
+    v.onplaying=function(){s.textContent="Live"};
+    v.onerror=function(){s.textContent="Ошибка видеопотока"};
+    if(k==="hls"&&window.Hls&&window.Hls.isSupported()){
+      h=new window.Hls();
+      h.loadSource(x);
+      h.attachMedia(v);
+      h.on(window.Hls.Events.MANIFEST_PARSED,function(){v.play().catch(function(){})});
+      h.on(window.Hls.Events.ERROR,function(_,d){if(d&&d.fatal)s.textContent="Ошибка HLS"});
+    }else{
+      v.src=x;
+      v.play().catch(function(){});
+    }
+  };
+})();
+</script>
