@@ -1,720 +1,276 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>ЕКБ и Верхняя Пышма • Камеры (НГ Фиолет)</title>
-<style>
-  :root {
-    --bg: #0c0618;
-    --surface: #170d2e;
-    --card: #221342;
-    --card-2: #2b1854;
-    --violet: #9d4edd;
-    --violet-bright: #c77dff;
-    --violet-deep: #5a189a;
-    --gold: #ffd166;
-    --mint: #4ecdc4;
-    --frost: #e0fbfc;
-    --danger: #ff5964;
-    --text: #f9f7ff;
-    --muted: #c2b2f5;
-    --border: rgba(199, 125, 255, 0.24);
-  }
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  body {
-    margin: 0;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background: radial-gradient(circle at 20% 0%, #2d1259 0%, var(--bg) 62%);
-    color: var(--text);
-    min-height: 100vh;
-    overflow-x: hidden;
-  }
-  #snowCanvas {
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 40;
-  }
-  /* New Year Garland */
-  .garland {
-    display: flex;
-    justify-content: space-around;
-    align-items: center;
-    padding: 6px 10px 2px;
-    background: rgba(18, 8, 38, 0.85);
-    border-bottom: 1px solid var(--border);
-    position: sticky;
-    top: 0;
-    z-index: 25;
-  }
-  .bulb {
-    width: 10px;
-    height: 14px;
-    border-radius: 50% 50% 45% 45%;
-    animation: twinkle 1.8s infinite alternate;
-  }
-  .bulb:nth-child(3n+1) { background: var(--gold); box-shadow: 0 0 8px var(--gold); animation-delay: 0s; }
-  .bulb:nth-child(3n+2) { background: var(--violet-bright); box-shadow: 0 0 8px var(--violet-bright); animation-delay: 0.5s; }
-  .bulb:nth-child(3n) { background: var(--mint); box-shadow: 0 0 8px var(--mint); animation-delay: 1s; }
-  @keyframes twinkle {
-    0% { opacity: 0.45; transform: scale(0.92); }
-    100% { opacity: 1; transform: scale(1.12); }
-  }
-
-  header {
-    padding: 12px 14px 10px;
-    background: linear-gradient(135deg, rgba(90, 24, 154, 0.55), rgba(23, 13, 46, 0.92));
-    border-bottom: 1px solid var(--border);
-  }
-  .title-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-  }
-  h1 {
-    margin: 0;
-    font-size: 17px;
-    font-weight: 800;
-    letter-spacing: 0.2px;
-    background: linear-gradient(90deg, #ffffff, var(--violet-bright), var(--gold));
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-  }
-  .ny-badge {
-    background: rgba(255, 209, 102, 0.16);
-    color: var(--gold);
-    border: 1px solid rgba(255, 209, 102, 0.45);
-    border-radius: 999px;
-    padding: 3px 9px;
-    font-size: 11px;
-    font-weight: 700;
-    white-space: nowrap;
-  }
-  .subtitle {
-    margin: 4px 0 0;
-    font-size: 12px;
-    color: var(--muted);
-  }
-
-  .controls {
-    padding: 10px 14px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-  .search-input {
-    width: 100%;
-    padding: 11px 14px;
-    border-radius: 14px;
-    border: 1px solid var(--border);
-    background: var(--surface);
-    color: var(--text);
-    font-size: 14px;
-    outline: none;
-  }
-  .search-input:focus {
-    border-color: var(--violet-bright);
-    box-shadow: 0 0 0 3px rgba(157, 78, 221, 0.25);
-  }
-  .chips {
-    display: flex;
-    gap: 7px;
-    overflow-x: auto;
-    padding-bottom: 2px;
-    scrollbar-width: none;
-  }
-  .chips::-webkit-scrollbar { display: none; }
-  .chip {
-    border: 1px solid var(--border);
-    background: var(--surface);
-    color: var(--muted);
-    padding: 7px 12px;
-    border-radius: 999px;
-    font-size: 12px;
-    font-weight: 600;
-    white-space: nowrap;
-    cursor: pointer;
-  }
-  .chip.active {
-    background: linear-gradient(135deg, var(--violet-deep), var(--violet));
-    color: #fff;
-    border-color: var(--violet-bright);
-    box-shadow: 0 4px 14px rgba(157, 78, 221, 0.4);
-  }
-
-  /* Interactive Radar/Map Box */
-  .map-box {
-    margin: 0 14px 12px;
-    border-radius: 18px;
-    border: 1px solid var(--border);
-    background:
-      radial-gradient(circle at 70% 25%, rgba(199, 125, 255, 0.22), transparent 50%),
-      linear-gradient(160deg, #1b0f36 0%, #100822 100%);
-    padding: 12px;
-    position: relative;
-    overflow: hidden;
-  }
-  .map-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 8px;
-    font-size: 12px;
-    color: var(--frost);
-  }
-  .radar-area {
-    position: relative;
-    height: 176px;
-    border-radius: 14px;
-    border: 1px dashed rgba(224, 251, 252, 0.24);
-    background:
-      linear-gradient(to right, rgba(199, 125, 255, 0.08) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(199, 125, 255, 0.08) 1px, transparent 1px),
-      rgba(10, 5, 22, 0.65);
-    background-size: 28px 28px;
-  }
-  .zone-label {
-    position: absolute;
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.6px;
-    text-transform: uppercase;
-    padding: 2px 7px;
-    border-radius: 8px;
-    background: rgba(157, 78, 221, 0.22);
-    color: var(--frost);
-  }
-  .zone-vp { top: 8px; left: 8px; border: 1px solid rgba(255, 209, 102, 0.4); color: var(--gold); }
-  .zone-ekb { bottom: 8px; right: 8px; border: 1px solid rgba(199, 125, 255, 0.45); }
-
-  .cam-pin {
-    position: absolute;
-    transform: translate(-50%, -50%);
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    border: 2px solid #fff;
-    background: var(--violet);
-    color: #fff;
-    font-size: 12px;
-    font-weight: 800;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    box-shadow: 0 0 12px rgba(199, 125, 255, 0.85);
-  }
-  .cam-pin.vp { background: #7b2cbf; border-color: var(--gold); }
-  .cam-pin.offline { background: #4a3f6b; opacity: 0.7; box-shadow: none; }
-
-  .cam-list {
-    padding: 0 14px 86px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-  .cam-card {
-    background: linear-gradient(145deg, var(--card), var(--surface));
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 12px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-  .cam-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 8px;
-  }
-  .cam-title {
-    font-size: 14px;
-    font-weight: 700;
-    color: var(--text);
-  }
-  .cam-meta {
-    font-size: 12px;
-    color: var(--muted);
-    margin-top: 2px;
-  }
-  .status-pill {
-    font-size: 11px;
-    font-weight: 700;
-    padding: 3px 8px;
-    border-radius: 999px;
-    white-space: nowrap;
-  }
-  .status-on { background: rgba(78, 205, 196, 0.18); color: var(--mint); border: 1px solid rgba(78, 205, 196, 0.4); }
-  .status-off { background: rgba(255, 89, 100, 0.16); color: #ff9aa2; border: 1px solid rgba(255, 89, 100, 0.35); }
-
-  .cam-actions {
-    display: flex;
-    gap: 8px;
-    margin-top: 2px;
-  }
-  .btn {
-    flex: 1;
-    border: none;
-    border-radius: 11px;
-    padding: 9px 12px;
-    font-size: 12px;
-    font-weight: 700;
-    cursor: pointer;
-  }
-  .btn-primary {
-    background: linear-gradient(135deg, var(--violet), var(--violet-bright));
-    color: #120624;
-  }
-  .btn-ghost {
-    background: rgba(157, 78, 221, 0.18);
-    color: var(--frost);
-    border: 1px solid var(--border);
-  }
-
-  .fab {
-    position: fixed;
-    right: 16px;
-    bottom: 16px;
-    z-index: 30;
-    background: linear-gradient(135deg, var(--violet-bright), var(--gold));
-    color: #140726;
-    font-weight: 800;
-    font-size: 13px;
-    border: none;
-    border-radius: 999px;
-    padding: 13px 18px;
-    box-shadow: 0 8px 24px rgba(157, 78, 221, 0.55);
-    cursor: pointer;
-  }
-
-  /* Modal */
-  .modal-backdrop {
-    position: fixed;
-    inset: 0;
-    background: rgba(7, 3, 15, 0.82);
-    backdrop-filter: blur(6px);
-    display: none;
-    align-items: flex-end;
-    z-index: 50;
-  }
-  .modal-backdrop.open { display: flex; }
-  .modal-sheet {
-    width: 100%;
-    max-height: 88vh;
-    overflow-y: auto;
-    background: var(--surface);
-    border-top: 2px solid var(--violet-bright);
-    border-radius: 22px 22px 0 0;
-    padding: 16px;
-  }
-  .preview-box {
-    width: 100%;
-    height: 190px;
-    border-radius: 14px;
-    background: #090414;
-    border: 1px solid var(--border);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    margin: 10px 0 12px;
-    position: relative;
-    overflow: hidden;
-    text-align: center;
-    padding: 12px;
-  }
-  .field {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-    margin-bottom: 10px;
-  }
-  .field label { font-size: 12px; color: var(--muted); }
-  .field input, .field select {
-    padding: 10px 12px;
-    border-radius: 11px;
-    border: 1px solid var(--border);
-    background: var(--card);
-    color: var(--text);
-    font-size: 13px;
-  }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yosav NY Cams — Сайты камер</title>
+  <style>
+    :root {
+      --bg: #0b0614;
+      --card: #160d29;
+      --card-2: #1f123a;
+      --text: #f5efff;
+      --muted: #b5a3d6;
+      --purple: #9d4edd;
+      --purple-bright: #c77dff;
+      --gold: #ffd166;
+      --border: rgba(199, 125, 255, 0.28);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #241047 0%, var(--bg) 65%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .wrap { max-width: 720px; margin: 0 auto; }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 22px;
+      color: var(--purple-bright);
+      text-shadow: 0 0 14px rgba(157, 78, 221, 0.55);
+    }
+    .sub {
+      margin: 0 0 16px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 16px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .row:last-child { margin-bottom: 0; }
+    input {
+      flex: 1 1 160px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+    input:focus { border-color: var(--purple-bright); }
+    button {
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: none;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--purple), #7209b7);
+      color: #fff;
+    }
+    .btn-open {
+      background: var(--purple-bright);
+      color: #140824;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+    }
+    .btn-del {
+      background: rgba(255, 77, 109, 0.16);
+      color: #ff8fa3;
+      border: 1px solid rgba(255, 77, 109, 0.35);
+    }
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--purple);
+      color: #fff;
+      border-color: var(--purple-bright);
+    }
+    .list { display: grid; gap: 12px; }
+    .item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(255, 209, 102, 0.14);
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+    .title { font-size: 16px; font-weight: 700; margin: 0 0 4px; }
+    .url { font-size: 12px; color: var(--muted); word-break: break-all; margin-bottom: 12px; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  </style>
 </head>
 <body>
-<canvas id="snowCanvas"></canvas>
+  <div class="wrap">
+    <h1>🎄 Камеры — Сайты</h1>
+    <p class="sub">Открытие сайтов напрямую без битых кадров и возни с потоками</p>
 
-<div class="garland" aria-hidden="true">
-  <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
-  <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
-  <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
-</div>
-
-<header>
-  <div class="title-row">
-    <h1>🎄 ЕКБ &amp; Верхняя Пышма • Камеры</h1>
-    <span class="ny-badge">✨ НГ ВаЙБ</span>
-  </div>
-  <p class="subtitle">Фиолетовый интерфейс • Карта точек • Свои потоки и снимки</p>
-</header>
-
-<div class="controls">
-  <input id="searchInput" class="search-input" type="search" placeholder="Поиск: Площадь 1905 года, Уралмаш, Пышма..." />
-  <div class="chips">
-    <button class="chip active" data-city="ALL">Все точки</button>
-    <button class="chip" data-city="ЕКБ">Екатеринбург</button>
-    <button class="chip" data-city="ВП">Верхняя Пышма</button>
-    <button class="chip" data-city="ONLINE">Только онлайн</button>
-  </div>
-</div>
-
-<section class="map-box">
-  <div class="map-header">
-    <span>❄️ Схема сектора (тапни по точке)</span>
-    <span id="counterLabel" style="color: var(--gold); font-weight: 700;">0 камер</span>
-  </div>
-  <div class="radar-area" id="radarArea">
-    <span class="zone-label zone-vp">Верхняя Пышма</span>
-    <span class="zone-label zone-ekb">Екатеринбург</span>
-  </div>
-</section>
-
-<main class="cam-list" id="camList"></main>
-
-<button class="fab" id="openAddBtn">+ Добавить камеру</button>
-
-<!-- Player Modal -->
-<div class="modal-backdrop" id="playerModal">
-  <div class="modal-sheet">
-    <div style="display:flex; justify-content:space-between; align-items:center;">
-      <strong id="playerTitle" style="font-size:15px;">Камера</strong>
-      <button class="btn btn-ghost" style="flex:none; padding:6px 12px;" onclick="closePlayer()">Закрыть</button>
+    <div class="panel">
+      <div class="row">
+        <input id="camName" type="text" placeholder="Название" />
+        <input id="camCity" type="text" placeholder="Город / категория" />
+      </div>
+      <div class="row">
+        <input id="camUrl" type="url" placeholder="https://..." />
+        <button class="btn-primary" id="addBtn" type="button">Добавить</button>
+        <button class="btn-ghost" id="resetBtn" type="button">Сброс</button>
+      </div>
     </div>
-    <div id="playerMeta" style="font-size:12px; color:var(--muted); margin-top:4px;"></div>
-    <div class="preview-box" id="playerViewport"></div>
-    <div style="display:flex; gap:8px;">
-      <button class="btn btn-primary" id="refreshStreamBtn">Обновить кадр / поток</button>
-      <button class="btn btn-ghost" id="deleteCamBtn" style="color:#ff9aa2;">Удалить</button>
-    </div>
+
+    <div class="filters" id="filters"></div>
+    <div class="list" id="list"></div>
   </div>
-</div>
 
-<!-- Add Camera Modal -->
-<div class="modal-backdrop" id="addModal">
-  <div class="modal-sheet">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-      <strong style="font-size:15px;">🎄 Новая камера (ЕКБ / ВП)</strong>
-      <button class="btn btn-ghost" style="flex:none; padding:6px 12px;" onclick="closeAdd()">Отмена</button>
-    </div>
-    <form id="addCamForm">
-      <div class="field">
-        <label>Название точки</label>
-        <input name="title" required placeholder="Например: Успенский проспект, Верхняя Пышма" />
-      </div>
-      <div class="field">
-        <label>Город</label>
-        <select name="city">
-          <option value="ЕКБ">Екатеринбург</option>
-          <option value="ВП">Верхняя Пышма</option>
-        </select>
-      </div>
-      <div class="field">
-        <label>Адрес / ориентир</label>
-        <input name="address" required placeholder="ул. Ленина / пр. Космонавтов" />
-      </div>
-      <div class="field">
-        <label>Ссылка на поток (.m3u8 или картинку .jpg/.png, опционально)</label>
-        <input name="url" type="url" placeholder="https://..." />
-      </div>
-      <button type="submit" class="btn btn-primary" style="width:100%;">Сохранить в приложение</button>
-    </form>
-  </div>
-</div>
+  <script>
+    const STORAGE_KEY = "yosav_ny_site_cams_v2";
+    const DEFAULT_CAMS = [
+      { id: "ekb-1", name: "Вебкамеры Екатеринбурга", city: "Екатеринбург", url: "https://webcams55.online/webcam-ekaterinburg/" },
+      { id: "msk-1", name: "Онлайн камера — Восток-87", city: "Москва", url: "https://www.geocam.ru/online/vostok-87/" },
+      { id: "msk-2", name: "Москва — вид из башни Восток (Москва-Сити)", city: "Москва", url: "https://www.webcam-oko.ru/moskva-vid-iz-bashni-vostok-moskva-si/" },
+      { id: "kem-1", name: "Веб-камеры Кемерово", city: "Кемерово", url: "https://cam-web.ru/veb-kamery-gorodov/veb-kamery-rossii/kemerovo/" }
+    ];
+    let activeCity = "Все";
 
-<script>
-const STORAGE_KEY = "ekb_vp_ny_purple_cams_v1";
-const DEFAULT_CAMS = [
-  { id: "c1", title: "Площадь 1905 года • Главная ёлка", city: "ЕКБ", address: "пл. 1905 года, центр", online: true, x: 64, y: 66, url: "" },
-  { id: "c2", title: "Плотина Городского пруда", city: "ЕКБ", address: "Исторический сквер, набережная", online: true, x: 74, y: 55, url: "" },
-  { id: "c3", title: "Уралмаш • Космонавтов / Машиностроителей", city: "ЕКБ", address: "пр. Космонавтов, север", online: true, x: 78, y: 34, url: "" },
-  { id: "c4", title: "ЕКАД • Северное полукольцо", city: "ЕКБ", address: "развязка на Верхнюю Пышму", online: false, x: 52, y: 38, url: "" },
-  { id: "c5", title: "Успенский проспект • Центр", city: "ВП", address: "Успенский пр., Верхняя Пышма", online: true, x: 24, y: 26, url: "" },
-  { id: "c6", title: "Трамвайная линия ЕКБ ↔ Верхняя Пышма", city: "ВП", address: "кольцо / выезд на трассу", online: true, x: 35, y: 42, url: "" }
-];
-
-let cams = loadCams();
-let filterCity = "ALL";
-let searchQuery = "";
-let activeCamId = null;
-
-function loadCams() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed) && parsed.length) return parsed;
+    function loadCams() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_CAMS));
+          return [...DEFAULT_CAMS];
+        }
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [...DEFAULT_CAMS];
+      } catch {
+        return [...DEFAULT_CAMS];
+      }
     }
-  } catch (e) {}
-  return [...DEFAULT_CAMS];
-}
 
-function saveCams() {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(cams)); } catch (e) {}
-}
-
-function getFilteredCams() {
-  return cams.filter(c => {
-    const matchCity =
-      filterCity === "ALL" ||
-      (filterCity === "ONLINE" && c.online) ||
-      c.city === filterCity;
-    const q = searchQuery.trim().toLowerCase();
-    const matchQ = !q || c.title.toLowerCase().includes(q) || c.address.toLowerCase().includes(q);
-    return matchCity && matchQ;
-  });
-}
-
-function render() {
-  const list = getFilteredCams();
-  document.getElementById("counterLabel").textContent = `${list.length} камер`;
-
-  // Render pins
-  const radar = document.getElementById("radarArea");
-  radar.querySelectorAll(".cam-pin").forEach(el => el.remove());
-  list.forEach((c, idx) => {
-    const pin = document.createElement("button");
-    pin.className = `cam-pin ${c.city === "ВП" ? "vp" : ""} ${c.online ? "" : "offline"}`;
-    pin.style.left = `${c.x ?? 50}%`;
-    pin.style.top = `${c.y ?? 50}%`;
-    pin.textContent = idx + 1;
-    pin.title = c.title;
-    pin.onclick = () => openPlayer(c.id);
-    radar.appendChild(pin);
-  });
-
-  // Render cards
-  const camList = document.getElementById("camList");
-  if (!list.length) {
-    camList.innerHTML = `<div class="cam-card"><div class="cam-title">Ничего не найдено ❄️</div><div class="cam-meta">Поменяй фильтр или добавь свою камеру кнопкой ниже.</div></div>`;
-    return;
-  }
-
-  camList.innerHTML = list.map((c, idx) => `
-    <article class="cam-card">
-      <div class="cam-top">
-        <div>
-          <div class="cam-title">#${idx + 1} • ${escapeHtml(c.title)}</div>
-          <div class="cam-meta">${c.city === "ВП" ? "Верхняя Пышма" : "Екатеринбург"} • ${escapeHtml(c.address)}</div>
-        </div>
-        <span class="status-pill ${c.online ? "status-on" : "status-off"}">${c.online ? "● ОНЛАЙН" : "○ ОФФЛАЙН"}</span>
-      </div>
-      <div class="cam-actions">
-        <button class="btn btn-primary" onclick="openPlayer('${c.id}')">Смотреть эфир</button>
-        <button class="btn btn-ghost" onclick="toggleStatus('${c.id}')">Статус</button>
-      </div>
-    </article>
-  `).join("");
-}
-
-function escapeHtml(str) {
-  return String(str).replace(/[&<>"']/g, s => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[s]));
-}
-
-function toggleStatus(id) {
-  cams = cams.map(c => c.id === id ? { ...c, online: !c.online } : c);
-  saveCams();
-  render();
-}
-
-function openPlayer(id) {
-  const cam = cams.find(c => c.id === id);
-  if (!cam) return;
-  activeCamId = id;
-  document.getElementById("playerTitle").textContent = cam.title;
-  document.getElementById("playerMeta").textContent = `${cam.city === "ВП" ? "Верхняя Пышма" : "Екатеринбург"} — ${cam.address}`;
-  renderViewport(cam);
-  document.getElementById("playerModal").classList.add("open");
-}
-
-function renderViewport(cam) {
-  const box = document.getElementById("playerViewport");
-  if (!cam.online) {
-    box.innerHTML = `<div style="color:#ff9aa2; font-weight:700;">⚠️ Сигнал временно недоступен</div><div style="font-size:12px; color:var(--muted); margin-top:4px;">Переключи статус или укажи рабочую ссылку на поток.</div>`;
-    return;
-  }
-  if (cam.url) {
-    const bust = (cam.url.includes("?") ? "&" : "?") + "t=" + Date.now();
-    if (cam.url.includes(".m3u8")) {
-      box.innerHTML = `<video src="${escapeHtml(cam.url)}" controls autoplay muted playsinline style="width:100%; height:100%; object-fit:cover; border-radius:12px;"></video>`;
-    } else {
-      box.innerHTML = `<img src="${escapeHtml(cam.url + bust)}" alt="Кадр камеры" style="width:100%; height:100%; object-fit:cover; border-radius:12px;" onerror="this.parentElement.innerHTML='<div style=\'color:var(--gold);font-size:12px;\'>Не удалось загрузить внешний поток (проверь URL или CORS).</div>'" />`;
+    function saveCams(items) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
     }
-  } else {
-    const now = new Date().toLocaleTimeString("ru-RU");
-    box.innerHTML = `
-      <div style="font-size:13px; font-weight:800; color:var(--gold);">🎄 НОВОГОДНИЙ РЕЖИМ ПРЕВЬЮ</div>
-      <div style="font-size:12px; color:var(--frost); margin-top:6px;">${escapeHtml(cam.title)}</div>
-      <div style="font-size:11px; color:var(--muted); margin-top:6px;">Время: ${now} • Подключи свою ссылку .m3u8 / .jpg для живого кадра</div>
-    `;
-  }
-}
 
-function closePlayer() {
-  document.getElementById("playerModal").classList.remove("open");
-  activeCamId = null;
-}
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
 
-document.getElementById("refreshStreamBtn").onclick = () => {
-  const cam = cams.find(c => c.id === activeCamId);
-  if (cam) renderViewport(cam);
-};
+    function render() {
+      const items = loadCams();
+      const cities = ["Все", ...new Set(items.map(i => i.city || "Другое"))];
+      if (!cities.includes(activeCity)) activeCity = "Все";
 
-document.getElementById("deleteCamBtn").onclick = () => {
-  if (!activeCamId) return;
-  cams = cams.filter(c => c.id !== activeCamId);
-  saveCams();
-  closePlayer();
-  render();
-};
+      const filtersEl = document.getElementById("filters");
+      filtersEl.innerHTML = cities.map(c => `
+        <button class="chip ${c === activeCity ? "active" : ""}" data-city="${escapeHtml(c)}" type="button">${escapeHtml(c)}</button>
+      `).join("");
 
-document.getElementById("openAddBtn").onclick = () => {
-  document.getElementById("addModal").classList.add("open");
-};
+      filtersEl.querySelectorAll(".chip").forEach(btn => {
+        btn.onclick = () => { activeCity = btn.dataset.city; render(); };
+      });
 
-function closeAdd() {
-  document.getElementById("addModal").classList.remove("open");
-}
+      const filtered = activeCity === "Все" ? items : items.filter(i => (i.city || "Другое") === activeCity);
+      const listEl = document.getElementById("list");
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="panel">Список пуст — добавь ссылку выше или нажми «Сброс».</div>`;
+        return;
+      }
 
-document.getElementById("addCamForm").onsubmit = (e) => {
-  e.preventDefault();
-  const fd = new FormData(e.target);
-  const city = fd.get("city") === "ВП" ? "ВП" : "ЕКБ";
-  const newCam = {
-    id: "cam_" + Date.now(),
-    title: String(fd.get("title") || "").trim(),
-    city,
-    address: String(fd.get("address") || "").trim(),
-    url: String(fd.get("url") || "").trim(),
-    online: true,
-    x: city === "ВП" ? Math.floor(18 + Math.random() * 24) : Math.floor(52 + Math.random() * 34),
-    y: city === "ВП" ? Math.floor(18 + Math.random() * 32) : Math.floor(28 + Math.random() * 48)
-  };
-  cams.unshift(newCam);
-  saveCams();
-  e.target.reset();
-  closeAdd();
-  render();
-};
+      listEl.innerHTML = filtered.map(item => {
+        const safeUrl = /^https?:\/\//i.test(item.url) ? item.url : "#";
+        return `
+          <div class="item">
+            <span class="badge">${escapeHtml(item.city || "Сайт")}</span>
+            <div class="title">${escapeHtml(item.name || item.url)}</div>
+            <div class="url">${escapeHtml(item.url)}</div>
+            <div class="actions">
+              <a class="btn-open" href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer">Открыть сайт</a>
+              <button class="btn-del" data-id="${escapeHtml(item.id)}" type="button">Удалить</button>
+            </div>
+          </div>
+        `;
+      }).join("");
 
-document.querySelectorAll(".chip").forEach(btn => {
-  btn.onclick = () => {
-    document.querySelectorAll(".chip").forEach(b => b.classList.remove("active"));
-    btn.classList.add("active");
-    filterCity = btn.dataset.city;
+      listEl.querySelectorAll(".btn-del").forEach(btn => {
+        btn.onclick = () => {
+          saveCams(loadCams().filter(x => x.id !== btn.dataset.id));
+          render();
+        };
+      });
+    }
+
+    document.getElementById("addBtn").onclick = () => {
+      const nameInput = document.getElementById("camName");
+      const cityInput = document.getElementById("camCity");
+      const urlInput = document.getElementById("camUrl");
+      const url = urlInput.value.trim();
+      if (!/^https?:\/\//i.test(url)) {
+        alert("Введи нормальную ссылку с http:// или https://");
+        return;
+      }
+      const items = loadCams();
+      items.unshift({
+        id: "cam-" + Date.now(),
+        name: nameInput.value.trim() || url,
+        city: cityInput.value.trim() || "Другое",
+        url
+      });
+      saveCams(items);
+      nameInput.value = "";
+      cityInput.value = "";
+      urlInput.value = "";
+      render();
+    };
+
+    document.getElementById("resetBtn").onclick = () => {
+      saveCams([...DEFAULT_CAMS]);
+      activeCity = "Все";
+      render();
+    };
+
     render();
-  };
-});
-
-document.getElementById("searchInput").addEventListener("input", (e) => {
-  searchQuery = e.target.value;
-  render();
-});
-
-// Snowfall animation
-const canvas = document.getElementById("snowCanvas");
-const ctx = canvas.getContext("2d");
-let flakes = [];
-function resizeSnow() {
-  canvas.width = window.innerWidth;
-  canvas.height = window.innerHeight;
-  flakes = Array.from({ length: 34 }, () => ({
-    x: Math.random() * canvas.width,
-    y: Math.random() * canvas.height,
-    r: 1.2 + Math.random() * 2.4,
-    s: 0.6 + Math.random() * 1.4,
-    d: (Math.random() - 0.5) * 0.6
-  }));
-}
-function tickSnow() {
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  ctx.fillStyle = "rgba(235, 225, 255, 0.72)";
-  for (const f of flakes) {
-    ctx.beginPath();
-    ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-    ctx.fill();
-    f.y += f.s;
-    f.x += f.d;
-    if (f.y > canvas.height) { f.y = -5; f.x = Math.random() * canvas.width; }
-    if (f.x < 0) f.x = canvas.width;
-    if (f.x > canvas.width) f.x = 0;
-  }
-  requestAnimationFrame(tickSnow);
-}
-window.addEventListener("resize", resizeSnow);
-resizeSnow();
-tickSnow();
-render();
-</script>
+  </script>
 </body>
 </html>
-<div id="nyTestBox" style="margin:12px 0;padding:12px;border:1px solid #a855f7;border-radius:14px;background:#160a26;color:#fff;font-family:sans-serif">
-  <div style="font-weight:700;color:#e9d5ff;margin-bottom:8px">Тест-плеер потока</div>
-  <input id="nyUrl" type="url" placeholder="https://.../stream.m3u8 или http://.../mjpg" style="width:100%;box-sizing:border-box;padding:9px;border-radius:10px;border:1px solid #9333ea;background:#090412;color:#fff;margin-bottom:8px">
-  <div style="display:flex;gap:8px;margin-bottom:8px">
-    <select id="nyMode" style="flex:1;padding:8px;border-radius:10px;background:#090412;color:#fff;border:1px solid #9333ea">
-      <option value="auto">Авто</option>
-      <option value="hls">HLS (.m3u8)</option>
-      <option value="video">Видео</option>
-      <option value="image">MJPEG / Кадр</option>
-    </select>
-    <button id="nyGo" type="button" style="padding:8px 14px;border:none;border-radius:10px;background:#9333ea;color:#fff;font-weight:700">Запустить</button>
-    <button id="nyOff" type="button" style="padding:8px 12px;border:1px solid #6b21a8;border-radius:10px;background:#1f0e36;color:#fff">Стоп</button>
-  </div>
-  <div style="aspect-ratio:16/9;background:#05020a;border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center">
-    <video id="nyVid" controls playsinline muted autoplay style="width:100%;height:100%;display:none"></video>
-    <img id="nyImg" style="width:100%;height:100%;object-fit:contain;display:none">
-  </div>
-  <div id="nySt" style="font-size:12px;color:#d8b4fe;margin-top:6px">Ждёт ссылку</div>
-</div>
-<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
-<script>
-(function(){
-  var u=document.getElementById("nyUrl"),m=document.getElementById("nyMode"),v=document.getElementById("nyVid"),i=document.getElementById("nyImg"),s=document.getElementById("nySt"),h=null;
-  try{var sv=localStorage.getItem("ny_u");if(sv)u.value=sv}catch(e){}
-  function off(){if(h){h.destroy();h=null}v.pause();v.removeAttribute("src");v.load();i.removeAttribute("src");v.style.display="none";i.style.display="none";s.textContent="Остановлено"}
-  document.getElementById("nyOff").onclick=off;
-  document.getElementById("nyGo").onclick=function(){
-    var x=u.value.trim();
-    if(!x){s.textContent="Вставь ссылку";return}
-    try{localStorage.setItem("ny_u",x)}catch(e){}
-    off();
-    var k=m.value;
-    if(k==="auto"){
-      var c=x.split("?")[0].toLowerCase();
-      k=c.endsWith(".m3u8")?"hls":(/\.(jpg|jpeg|png|webp|mjpg|mjpeg)$/.test(c)||c.indexOf("mjpeg")>-1||c.indexOf("snapshot")>-1)?"image":"video";
-    }
-    if(k==="image"){
-      i.style.display="block";
-      i.onload=function(){s.textContent="Live / Кадр"};
-      i.onerror=function(){s.textContent="Ошибка загрузки картинки/MJPEG"};
-      i.src=x;
-      return;
-    }
-    v.style.display="block";
-    v.onplaying=function(){s.textContent="Live"};
-    v.onerror=function(){s.textContent="Ошибка видеопотока"};
-    if(k==="hls"&&window.Hls&&window.Hls.isSupported()){
-      h=new window.Hls();
-      h.loadSource(x);
-      h.attachMedia(v);
-      h.on(window.Hls.Events.MANIFEST_PARSED,function(){v.play().catch(function(){})});
-      h.on(window.Hls.Events.ERROR,function(_,d){if(d&&d.fatal)s.textContent="Ошибка HLS"});
-    }else{
-      v.src=x;
-      v.play().catch(function(){});
-    }
-  };
-})();
-</script>
